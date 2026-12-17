@@ -1,0 +1,210 @@
+apple ('gfx1201', '3679.0 (PAL,LC)', 17095983104)
+cash_register ('gfx1201', '3679.0 (PAL,LC)', 17095983104)
+drill ('gfx1201', '3679.0 (PAL,LC)', 17095983104)
+GPU sampled max error 2.9305153126379935e-07
+drill control attr 0 66.468 4.1
+GPU sampled max error 4.3212153422178545e-07
+cash_register control attr 0 64.551 4.6
+GPU sampled max error 3.1005758194257993e-07
+apple control attr 0 60.391 5.0
+drill morton uniform 8 51.994 5.5
+cash_register morton uniform 8 50.137 6.2
+apple morton uniform 8 48.847 7.0
+drill morton local 8 53.756 7.0
+cash_register morton local 8 50.38 7.9
+drill morton pooled 8 54.545 8.3
+apple morton local 8 49.067 9.0
+cash_register morton pooled 8 50.866 9.7
+drill morton uniform 6 41.486 9.8
+apple morton pooled 8 50.454 11.0
+drill morton local 6 43.473 11.2
+cash_register morton uniform 6 40.241 11.6
+drill morton pooled 6 44.669 12.7
+apple morton uniform 6 37.707 12.9
+cash_register morton local 6 40.599 13.3
+drill morton uniform 10 59.658 14.2
+apple morton local 6 37.952 15.0
+cash_register morton pooled 6 41.307 15.0
+drill morton local 10 61.303 15.6
+cash_register morton uniform 10 57.207 16.7
+apple morton pooled 6 39.406 17.0
+drill morton pooled 10 61.452 17.1
+cash_register morton local 10 57.899 18.4
+drill kd uniform 8 55.864 18.6
+apple morton uniform 10 57.036 19.0
+drill kd local 8 56.14 20.0
+cash_register morton pooled 10 57.829 20.1
+apple morton local 10 57.153 20.9
+drill kd pooled 8 56.646 21.5
+cash_register kd uniform 8 52.815 21.9
+apple morton pooled 10 57.839 22.8
+drill kd uniform 6 46.794 22.9
+cash_register kd local 8 53.319 23.5
+drill kd local 6 46.859 24.3
+apple kd uniform 8 52.159 24.7
+cash_register kd pooled 8 53.202 25.3
+drill kd pooled 6 47.288 25.7
+apple kd local 8 52.327 26.7
+cash_register kd uniform 6 43.609 26.9
+drill kd uniform 10 62.831 27.2
+drill kd local 10 62.641 28.6
+cash_register kd local 6 44.367 28.6
+apple kd pooled 8 52.578 28.8
+drill kd pooled 10 62.464 30.0
+fire_extinguisher ('gfx1201', '3679.0 (PAL,LC)', 17095983104)
+cash_register kd pooled 6 44.389 30.2
+apple kd uniform 6 41.344 30.9
+cash_register kd uniform 10 59.526 32.0
+GPU sampled max error 5.236209646986012e-07
+fire_extinguisher control attr 0 60.733 2.3
+apple kd local 6 41.717 32.9
+fire_extinguisher morton uniform 8 51.635 3.7
+cash_register kd local 10 59.183 33.9
+apple kd pooled 6 41.892 34.8
+fire_extinguisher morton local 8 52.314 5.1
+cash_register kd pooled 10 58.885 35.8
+led_lightbulb ('gfx1201', '3679.0 (PAL,LC)', 17095983104)
+fire_extinguisher morton pooled 8 53.064 6.4
+apple kd uniform 10 58.562 36.9
+fire_extinguisher morton uniform 6 40.762 7.8
+GPU sampled max error 3.6853826401728185e-07
+led_lightbulb control attr 0 62.268 3.0
+apple kd local 10 58.603 39.0
+fire_extinguisher morton local 6 41.683 9.1
+fire_extinguisher morton pooled 6 42.927 10.6
+led_lightbulb morton uniform 8 53.142 4.8
+apple kd pooled 10 58.55 41.1
+measuring_tape ('gfx1201', '3679.0 (PAL,LC)', 17095983104)
+fire_extinguisher morton uniform 10 58.135 12.0
+led_lightbulb morton local 8 53.32 6.6
+GPU sampled max error 1.4657431030018486e-07
+measuring_tape control attr 0 67.723 1.8
+fire_extinguisher morton local 10 58.22 13.4
+measuring_tape morton uniform 8 52.519 2.9
+led_lightbulb morton pooled 8 53.931 8.3
+fire_extinguisher morton pooled 10 58.505 14.7
+measuring_tape morton local 8 55.292 4.1
+led_lightbulb morton uniform 6 42.402 10.1
+fire_extinguisher kd uniform 8 54.481 16.1
+measuring_tape morton pooled 8 56.631 5.3
+measuring_tape morton uniform 6 39.979 6.4
+fire_extinguisher kd local 8 54.713 17.6
+led_lightbulb morton local 6 43.132 11.9
+measuring_tape morton local 6 43.563 7.5
+fire_extinguisher kd pooled 8 54.908 19.0
+led_lightbulb morton pooled 6 44.019 13.8
+measuring_tape morton pooled 6 45.529 8.6
+fire_extinguisher kd uniform 6 45.301 20.3
+measuring_tape morton uniform 10 61.638 9.8
+led_lightbulb morton uniform 10 59.184 15.5
+fire_extinguisher kd local 6 46.027 21.8
+measuring_tape morton local 10 63.21 10.9
+measuring_tape morton pooled 10 63.762 12.0
+led_lightbulb morton local 10 59.206 17.3
+fire_extinguisher kd pooled 6 46.253 23.2
+measuring_tape kd uniform 8 59.444 13.1
+fire_extinguisher kd uniform 10 58.74 24.6
+led_lightbulb morton pooled 10 59.319 19.1
+measuring_tape kd local 8 59.489 14.2
+fire_extinguisher kd local 10 58.718 25.9
+measuring_tape kd pooled 8 59.105 15.3
+led_lightbulb kd uniform 8 55.391 20.8
+fire_extinguisher kd pooled 10 58.912 27.3
+modern_arm_chair ('gfx1201', '3679.0 (PAL,LC)', 17095983104)
+measuring_tape kd uniform 6 48.921 16.4
+led_lightbulb kd local 8 55.562 22.5
+measuring_tape kd local 6 49.533 17.5
+measuring_tape kd pooled 6 49.067 18.6
+led_lightbulb kd pooled 8 55.258 24.3
+GPU sampled max error 3.412450008122292e-07
+modern_arm_chair control attr 0 65.662 3.0
+measuring_tape kd uniform 10 65.192 19.8
+led_lightbulb kd uniform 6 46.7 26.0
+measuring_tape kd local 10 65.551 20.9
+modern_arm_chair morton uniform 8 52.843 4.6
+measuring_tape kd pooled 10 65.438 22.0
+multi_cleaner_5l ('gfx1201', '3679.0 (PAL,LC)', 17095983104)
+led_lightbulb kd local 6 47.063 27.7
+modern_arm_chair morton local 8 53.263 6.2
+modern_arm_chair morton pooled 8 54.745 8.0
+led_lightbulb kd pooled 6 46.479 29.6
+GPU sampled max error 2.771238952758992e-07
+multi_cleaner_5l control attr 0 65.774 2.9
+modern_arm_chair morton uniform 6 41.299 9.7
+led_lightbulb kd uniform 10 60.177 31.4
+multi_cleaner_5l morton uniform 8 52.702 4.5
+modern_arm_chair morton local 6 42.304 11.4
+led_lightbulb kd local 10 60.194 33.2
+multi_cleaner_5l morton local 8 53.498 6.1
+modern_arm_chair morton pooled 6 44.21 13.1
+multi_cleaner_5l morton pooled 8 54.0 7.8
+led_lightbulb kd pooled 10 60.186 35.1
+potted_plant ('gfx1201', '3679.0 (PAL,LC)', 17095983104)
+modern_arm_chair morton uniform 10 60.361 14.9
+multi_cleaner_5l morton uniform 6 41.491 9.4
+modern_arm_chair morton local 10 60.57 16.6
+multi_cleaner_5l morton local 6 42.424 11.1
+GPU sampled max error 3.570913646999685e-07
+potted_plant control attr 0 65.468 3.3
+modern_arm_chair morton pooled 10 61.159 18.4
+multi_cleaner_5l morton pooled 6 43.034 12.7
+potted_plant morton uniform 8 49.268 5.1
+multi_cleaner_5l morton uniform 10 60.462 14.4
+modern_arm_chair kd uniform 8 56.205 20.2
+potted_plant morton local 8 49.529 7.0
+multi_cleaner_5l morton local 10 60.809 16.1
+modern_arm_chair kd local 8 56.506 22.0
+potted_plant morton pooled 8 50.652 8.9
+multi_cleaner_5l morton pooled 10 60.371 17.9
+modern_arm_chair kd pooled 8 56.963 23.8
+potted_plant morton uniform 6 38.175 10.7
+multi_cleaner_5l kd uniform 8 56.066 19.6
+modern_arm_chair kd uniform 6 46.424 25.6
+potted_plant morton local 6 38.602 12.6
+multi_cleaner_5l kd local 8 56.725 21.3
+modern_arm_chair kd local 6 46.949 27.3
+potted_plant morton pooled 6 39.945 14.4
+multi_cleaner_5l kd pooled 8 56.479 23.0
+modern_arm_chair kd pooled 6 47.654 29.0
+potted_plant morton uniform 10 58.057 16.2
+multi_cleaner_5l kd uniform 6 46.18 24.7
+modern_arm_chair kd uniform 10 62.251 30.7
+potted_plant morton local 10 58.382 18.0
+multi_cleaner_5l kd local 6 46.912 26.3
+modern_arm_chair kd local 10 62.351 32.5
+potted_plant morton pooled 10 59.07 19.9
+multi_cleaner_5l kd pooled 6 46.578 28.0
+modern_arm_chair kd pooled 10 62.431 34.2
+wet_floor_sign ('gfx1201', '3679.0 (PAL,LC)', 17095983104)
+potted_plant kd uniform 8 51.233 21.7
+multi_cleaner_5l kd uniform 10 62.704 29.6
+GPU sampled max error 3.878409744473288e-07
+wet_floor_sign control attr 0 68.378 2.8
+multi_cleaner_5l kd local 10 62.405 31.3
+potted_plant kd local 8 51.672 23.6
+wet_floor_sign morton uniform 8 53.348 4.3
+multi_cleaner_5l kd pooled 10 61.962 33.0
+potted_plant kd pooled 8 52.698 25.4
+wet_floor_sign morton local 8 53.649 5.9
+potted_plant kd uniform 6 40.827 27.2
+wet_floor_sign morton pooled 8 54.781 7.4
+potted_plant kd local 6 41.194 29.0
+wet_floor_sign morton uniform 6 43.352 9.0
+potted_plant kd pooled 6 42.263 30.8
+wet_floor_sign morton local 6 43.938 10.5
+potted_plant kd uniform 10 59.347 32.6
+wet_floor_sign morton pooled 6 46.016 12.0
+wet_floor_sign morton uniform 10 60.998 13.7
+potted_plant kd local 10 59.445 34.5
+wet_floor_sign morton local 10 60.787 15.3
+potted_plant kd pooled 10 60.044 36.4
+wet_floor_sign morton pooled 10 61.895 16.6
+wet_floor_sign kd uniform 8 56.912 17.8
+wet_floor_sign kd local 8 57.01 19.1
+wet_floor_sign kd pooled 8 57.181 20.4
+wet_floor_sign kd uniform 6 48.152 21.5
+wet_floor_sign kd local 6 48.725 22.6
+wet_floor_sign kd pooled 6 48.818 23.8
+wet_floor_sign kd uniform 10 63.147 25.0
+wet_floor_sign kd local 10 63.586 26.3
+wet_floor_sign kd pooled 10 63.405 27.8

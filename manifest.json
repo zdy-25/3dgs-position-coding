@@ -1,0 +1,114 @@
+{
+  "name": "dxgl-multiview-datasets",
+  "version": "1.0",
+  "description": "Multi-view datasets rendered from CC0 3D models via DX.GL. Calibrated cameras with RGB, depth, normals, masks, and point clouds.",
+  "pipeline": "DX.GL GPU Renderer",
+  "format": "nerfstudio / instant-ngp (transforms.json)",
+  "coverage": "sphere",
+  "modalities": ["rgb", "depth_8bit", "depth_16bit", "normals", "masks", "pointcloud", "camera_poses"],
+  "license": "CC0-1.0",
+  "source": "Polyhaven (polyhaven.com)",
+  "tier": { "views": 196, "resolution": "1024x1024", "points": 200000 },
+  "objects": [
+    {
+      "name": "Apple",
+      "source_url": "https://polyhaven.com/a/food_apple_01",
+      "license": "CC0",
+      "category": "organic",
+      "render_id": "vCHDLxjWG65d",
+      "download_url": "https://dx.gl/api/v/EJbs8npt2RVM/vCHDLxjWG65d/dataset",
+      "dataset_url": "https://dx.gl/datasets/vCHDLxjWG65d",
+      "splat_url": "https://dx.gl/splat/apple.ply"
+    },
+    {
+      "name": "Cash Register",
+      "source_url": "https://polyhaven.com/a/cash_register",
+      "license": "CC0",
+      "category": "electronics",
+      "render_id": "JfjLRexr6J7z",
+      "download_url": "https://dx.gl/api/v/EJbs8npt2RVM/JfjLRexr6J7z/dataset",
+      "dataset_url": "https://dx.gl/datasets/JfjLRexr6J7z",
+      "splat_url": "https://dx.gl/splat/cash_register.ply"
+    },
+    {
+      "name": "Drill",
+      "source_url": "https://polyhaven.com/a/drill",
+      "license": "CC0",
+      "category": "tool",
+      "render_id": "A0dcsk7HHgAg",
+      "download_url": "https://dx.gl/api/v/EJbs8npt2RVM/A0dcsk7HHgAg/dataset",
+      "dataset_url": "https://dx.gl/datasets/A0dcsk7HHgAg",
+      "splat_url": "https://dx.gl/splat/drill.ply"
+    },
+    {
+      "name": "Fire Extinguisher",
+      "source_url": "https://polyhaven.com/a/korean_fire_extinguisher",
+      "license": "CC0",
+      "category": "metallic",
+      "render_id": "cLgyqM5mhQoq",
+      "download_url": "https://dx.gl/api/v/EJbs8npt2RVM/cLgyqM5mhQoq/dataset",
+      "dataset_url": "https://dx.gl/datasets/cLgyqM5mhQoq",
+      "splat_url": "https://dx.gl/splat/fire_extinguisher.ply"
+    },
+    {
+      "name": "LED Lightbulb",
+      "source_url": "https://polyhaven.com/a/lightbulb_led",
+      "license": "CC0",
+      "category": "glass",
+      "render_id": "ZuYmv3K9xN7u",
+      "download_url": "https://dx.gl/api/v/EJbs8npt2RVM/ZuYmv3K9xN7u/dataset",
+      "dataset_url": "https://dx.gl/datasets/ZuYmv3K9xN7u",
+      "splat_url": "https://dx.gl/splat/led_lightbulb.ply"
+    },
+    {
+      "name": "Measuring Tape",
+      "source_url": "https://polyhaven.com/a/measuring_tape",
+      "license": "CC0",
+      "category": "tool",
+      "render_id": "qqvDYx7RtHZd",
+      "download_url": "https://dx.gl/api/v/EJbs8npt2RVM/qqvDYx7RtHZd/dataset",
+      "dataset_url": "https://dx.gl/datasets/qqvDYx7RtHZd",
+      "splat_url": "https://dx.gl/splat/measuring_tape.ply"
+    },
+    {
+      "name": "Modern Arm Chair",
+      "source_url": "https://polyhaven.com/a/modern_arm_chair",
+      "license": "CC0",
+      "category": "furniture",
+      "render_id": "KLBJAuie9JaB",
+      "download_url": "https://dx.gl/api/v/EJbs8npt2RVM/KLBJAuie9JaB/dataset",
+      "dataset_url": "https://dx.gl/datasets/KLBJAuie9JaB",
+      "splat_url": "https://dx.gl/splat/modern_arm_chair.ply"
+    },
+    {
+      "name": "Multi Cleaner 5L",
+      "source_url": "https://polyhaven.com/a/multi_cleaner_5_litre",
+      "license": "CC0",
+      "category": "product",
+      "render_id": "79gDW15Gw9Ft",
+      "download_url": "https://dx.gl/api/v/EJbs8npt2RVM/79gDW15Gw9Ft/dataset",
+      "dataset_url": "https://dx.gl/datasets/79gDW15Gw9Ft",
+      "splat_url": "https://dx.gl/splat/multi_cleaner_5l.ply"
+    },
+    {
+      "name": "Potted Plant",
+      "source_url": "https://polyhaven.com/a/potted_plant",
+      "license": "CC0",
+      "category": "organic",
+      "render_id": "o4c5zRyGuT7W",
+      "download_url": "https://dx.gl/api/v/EJbs8npt2RVM/o4c5zRyGuT7W/dataset",
+      "dataset_url": "https://dx.gl/datasets/o4c5zRyGuT7W",
+      "splat_url": "https://dx.gl/splat/potted_plant.ply"
+    },
+    {
+      "name": "Wet Floor Sign",
+      "source_url": "https://polyhaven.com/a/wet_floor_sign",
+      "license": "CC0",
+      "category": "plastic",
+      "render_id": "tHdRul1GzzoU",
+      "download_url": "https://dx.gl/api/v/EJbs8npt2RVM/tHdRul1GzzoU/dataset",
+      "dataset_url": "https://dx.gl/datasets/tHdRul1GzzoU",
+      "splat_url": "https://dx.gl/splat/wet_floor_sign.ply"
+    }
+  ]
+}

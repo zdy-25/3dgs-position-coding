@@ -1,0 +1,191 @@
+\onecolumn
+\newcommand{\supphead}[1]{\noindent{\small\textsc{Supplementary material}\hfill\textit{#1}}\par\smallskip\hrule\medskip}
+\newcommand{\headrow}{&\multicolumn{3}{c}{Morton}&\multicolumn{3}{c}{KD}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Model & Uniform & Local & Pooled & Uniform & Local & Pooled\\}
+\newcommand{\metric}[2]{
+\begin{center}
+\small\renewcommand{\arraystretch}{1.06}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+\textbf{#2 bits}\headrow
+\midrule\plaininput{#1#2}
+\bottomrule
+\end{tabular*}
+\end{center}}
+\newcommand{\metricpage}[4]{
+\clearpage
+\supphead{Per-object results}
+\section{#2}
+#3\par
+\metric{#1}{18}
+\metric{#1}{24}
+\metric{#1}{30}
+\noindent #4}
+\supphead{Per-object results}
+\section{Full-frame PSNR}
+Each cell is an arithmetic mean over twelve $512\times512$ views in dB. The last two columns give pooled minus uniform for each partition, computed before rounding. Each row compares six streams of exactly equal size. All four per-object metrics use the same camera indices. Bits indicate the nominal number of position bits per padded center.
+\newcommand{\ratetable}[1]{
+\begin{center}\small\renewcommand{\arraystretch}{1.07}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+\textbf{#1 bits}&\multicolumn{3}{c}{Morton}&\multicolumn{3}{c}{KD}&\multicolumn{2}{c}{Gain (dB)}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-9}
+Model &Uniform&Local&Pooled&Uniform&Local&Pooled&Morton&KD\\
+\midrule\plaininput{rate#1}
+\bottomrule
+\end{tabular*}
+\end{center}}
+\ratetable{18}
+\ratetable{24}
+\ratetable{30}
+\noindent The same short names identify files throughout the supplement. Register is Cash Register, Bulb is LED Lightbulb, Tape is Measuring Tape, Chair is Modern Arm Chair, Cleaner is Multi Cleaner 5L, Plant is Potted Plant and Sign is Wet Floor Sign.
+
+\metricpage{mask}{Foreground-masked PSNR}{We use a mask derived once per source view. A pixel contributes if at least one of the three channels is below 0.98. Each number is the mean of twelve masked PSNR values in dB. Higher values indicate better fidelity on this subset. The threshold suppresses the white background but may also discard bright object surfaces.}{The mask lowers the absolute score, since many white pixels are identical before and after coding. At 24 bits, the Morton pooled gain over uniform rounds to 1.72 dB under both the full-frame and masked definitions.}
+
+\metricpage{dss}{Structural similarity loss}{For legibility we report $10^6(1-\mathrm{SSIM})$. Smaller values indicate higher structural similarity. The window and channel conventions are identical for all objects. We compute this transform from the unrounded SSIM mean.}{At 24 bits, compare KD uniform with KD pooled on Tape. Pooling reduces the SSIM loss despite its 0.34 dB drop in full-frame PSNR. The difference in SSIM itself is about six millionths, too small to support a perceptual preference claim.}
+
+\metricpage{xyz}{Position error}{Each value is $10^6\sqrt{N^{-1}\sum_i\|\hat x_i-x_i\|^2_2}/\|h-\ell\|_2$, where $h$ and $\ell$ are the corners of the source object box. We pair each decoded center with its source using the encoder permutation. Padded positions do not enter this metric. Smaller values indicate closer reconstructed positions.}{Geometry is view independent. The RMSE repeated in the twelve per-view rows of each raw file is one measurement. The 30 KD comparisons in Figure~\ref{fig:curves}c come from ten objects and three rates.}
+
+\clearpage
+\supphead{File accounting and implementation}
+\section{Sizes and external formats}
+\paragraph{File lengths, attribute control and alternative ordering.}
+Lengths are in bytes. Attr. is PSNR with original positions and quantized attributes. Hilbert U, L and P are 24-bit PSNR for uniform, local and pooled widths.
+\begin{center}\small\setlength{\tabcolsep}{2.4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
+\toprule
+Model & Count & PLY & 18 bits & 24 bits & 30 bits & Attr. & H-U & H-L & H-P\\
+\midrule\plaininput{formathilbert}
+\midrule
+Total &402275&99780120&23477580&23780172&24082764&---&---&---&---\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\paragraph{Complete formats and the 32-bit control.}
+We decode compressed PLY (C-PLY) and SPZ through the same conversion tool. The renderer uses the sigmoid of the opacity logit, including the endpoints 0 and 1 for infinite logits. The other six columns use the custom format. F denotes fixed 11/10/11, L local, P pooled. All scores are full-frame PSNR in dB.
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{External formats}&\multicolumn{3}{c}{Morton}&\multicolumn{3}{c}{KD}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(l){7-9}
+Model&C-PLY&SPZ v4&F&L&P&F&L&P\\
+\midrule\plaininput{formatdetail}
+\bottomrule
+\end{tabular*}
+\end{center}
+\paragraph{Secondary compression and width variation.}
+Zstd denotes mean file size in decimal MB after Zstandard level 5. SD is the mean of the within-object population standard deviations of total bits per padded position across blocks.
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+&&\multicolumn{3}{c}{Zstd (MB)}&\multicolumn{3}{c}{SD (bits)}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Partition&Allocation&18&24&30&18&24&30\\
+\midrule\plaininput{secondary}
+\bottomrule
+\end{tabular*}
+\end{center}
+\paragraph{32-bit interaction.}
+For the six controlled rows in Table~\ref{tab:formats}, the fourth-rate contrast uses the same paired bootstrap draws as the main comparisons. Sign has the largest interaction ($+1.21$ dB). Register, Chair, Cleaner and Plant have negative interactions. Per-view observations are in \texttt{results/formats.tsv}.
+\clearpage
+\supphead{Paired analysis}
+\section{Contrasts and byte-matched block sizes}
+\paragraph{Object-level contrasts.}
+Morton and KD rows compare pooled and local allocation. The interaction subtracts the KD gain from the Morton gain on the same object. The fourth contrast compares KD uniform with Morton pooled. Bounds are the 2.5th and 97.5th percentiles of 20,000 resampled means. Wins count strictly positive unrounded differences among ten objects. These are descriptive intervals over this dataset, without a correction for multiple comparisons.
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rlrrrr@{}}
+\toprule
+Bits&Comparison&Mean (dB)&Lower (dB)&Upper (dB)&Wins\\
+\midrule\plaininput{contrasts}
+\bottomrule
+\end{tabular*}
+\end{center}
+\paragraph{Capacity at fixed precision and fixed bytes.}
+All columns use pooling. The 256 and 64 columns give PSNR for a nominal 24 bits. The $64^\ast$ columns reduce the number of planes to match the 256-center files exactly. The last columns subtract the score at 256 from the corresponding $64^\ast$ score. Every value is in dB.
+\begin{center}\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{Morton}&\multicolumn{3}{c}{KD}&\multicolumn{2}{c}{Matched gain}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-9}
+Model&256&64&$64^\ast$&256&64&$64^\ast$&Morton&KD\\
+\midrule\plaininput{blockdetail}
+\bottomrule
+\end{tabular*}
+\end{center}
+\paragraph{Byte accounting.}
+At 256 centers the offsets occupy 1,210,368 bytes. The matched 64-center design has 1,097,208 offset bytes. The difference of 113,160 bytes pays for 4,715 additional boxes. Under the fixed-precision design there are 832 fewer padded centers, saving 2,496 bytes. This is why its net increase in complete size is 110,664 bytes.
+\paragraph{Reading the stream.}
+The little-endian header contains a four-byte format tag, a 32-bit count, an eight-bit budget field and an eight-bit mode. There are 112 binary32 attribute endpoints, followed by the block boxes. Each plane stores its first sample in the high bit of the first byte. Within an axis the least significant plane comes first. Attribute records exclude padded samples. The matched test uses tag GB06 and the 32-bit control uses GB07. Decoding requires the same stable tie order as encoding.
+
+\clearpage
+\supphead{Captured content}
+\section{Stress test protocol and failure analysis}
+\begin{center}
+\includegraphics[width=\linewidth]{figures/plaza.pdf}
+\captionsetup{hypcap=false}\captionof{figure}{\textbf{Precision shifts away from the statue.} Top-down projections of Plaza centers in the $xz$ plane, colored by the sum of pooled KD widths. Black scale bars use scene units. The circle shows the projected boundary of the radius-6.5 sphere. Panel (c) bins by three-dimensional distance to the camera target. Bins double from 1.625 units through 104, with the last open to infinity. The first tick is rounded. Curves connect bin summaries.}
+\label{fig:radial}
+\end{center}
+\paragraph{Inputs.}
+The three source SPZs come from revision da667d5 of the viewer~\cite{capture}. We replace only infinite opacity logits with signed 16 before both reference rendering and encoding. The Endpoints column counts replacements.
+\begin{center}\small
+\begin{tabular*}{.9\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule Model & Centers & Endpoints & SPZ bytes & Re-encoded bytes\\
+\midrule\plaininput{transferbytes}
+\bottomrule
+\end{tabular*}
+\end{center}
+\paragraph{Cameras.}
+In upright coordinates the targets are $(-0.25,0,-0.15)$, $(-0.09,-1.85,-0.16)$ and $(0,0.6,0)$ in table order. Orbit distances are 5.6, 7.5 and 6.5, with elevations $16^\circ$, $13^\circ$ and $9^\circ$. We sample azimuths $30^\circ$ to $360^\circ$ in $30^\circ$ steps. We map Horse and Plaza to upright coordinates by negating $y,z$, and level Bullet with the viewer quaternion $(0.9734,0.0491,0,0.2238)$ in $xyzw$ order. We exclude depths at most 0.25 and clamp normalized image coordinates to $\pm1.3W/(2f)$ only when forming the projection Jacobian. This limits the footprints of peripheral splats. Figure~\ref{fig:real} shows views 11, 0 and 1. Error maps omit 64 rows at the top and bottom.
+\paragraph{Distance split.}
+The inner set has 25,226 centers and the outer set 115,041. Bits denotes mean total width per unpadded center. RMSE and median are Euclidean position errors multiplied by 1,000 in source units. All statistics use the original centers to assign membership.
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+&&\multicolumn{3}{c}{Inside or on sphere}&\multicolumn{3}{c}{Outside sphere}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Partition&Allocation&Bits&RMSE&Median&Bits&RMSE&Median\\
+\midrule\plaininput{plaza}
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\clearpage
+\supphead{Sensitivity checks and runtime}
+\section{Variation across viewpoints and error measures}
+\begin{center}
+\includegraphics[width=\linewidth]{figures/angles.pdf}
+\captionsetup{hypcap=false}\captionof{figure}{\textbf{All twelve Plaza views.} Each thumbnail shows the reference for the pair of differences underneath it. The source looks washed out from several angles, especially views 8 and 9. The large positive KD outlier in view 8 measures agreement with this imperfect reference. Every view is retained.}
+\label{fig:angles}
+\end{center}
+\paragraph{Within-capture variability.}
+For Morton, the median pooled minus local difference on Plaza is $-2.97$ dB. For KD it is $-3.79$ dB. Both methods lose on nine of twelve views. The radial analysis in Figure~\ref{fig:radial} measures position errors in distance bins and cannot identify which centers caused a given image error.
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+\textbf{SSIM}\headrow
+\midrule\plaininput{transferssim}
+\bottomrule
+\end{tabular*}
+\end{center}
+\paragraph{Proxy versus measured error on synthetic objects.}
+All gains compare pooled against local in dB. Proxy uses the sum of squared steps, XYZ uses squared position RMSE and RGB uses image MSE. We compute log ratios before averaging. The right block subtracts KD gains from Morton gains. The proxy closely predicts the mean geometric gain at each rate. The image gain is more sensitive to precision.
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{Morton}&\multicolumn{3}{c}{KD}&\multicolumn{3}{c}{Interaction}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
+Bits&Proxy&XYZ&RGB&Proxy&XYZ&RGB&Proxy&XYZ&RGB\\
+\midrule\plaininput{mechanism}
+\bottomrule
+\end{tabular*}
+\end{center}
+\paragraph{CPU wall time at 24 bits.}
+We shuffle the six cases each round (seed 42), run a warm-up and time seven repetitions per input using a single Python process. Times include the permutation on encode and the width calculation on decode. The values below are means of the ten object medians in milliseconds. Hardware and system load affect these short measurements.
+\begin{center}\small
+\begin{tabular*}{.76\linewidth}{@{\extracolsep{\fill}}llrr@{}}
+\toprule Partition&Allocation&Encode (ms)&Decode (ms)\\
+\midrule\plaininput{timing}
+\bottomrule
+\end{tabular*}
+\end{center}

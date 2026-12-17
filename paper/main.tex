@@ -1,0 +1,132 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[pagenumbers]{cvpr}
+\usepackage{amsmath,amssymb,booktabs,graphicx,balance}
+\definecolor{cvprblue}{rgb}{0.13,0.37,0.52}
+\usepackage[breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+\def\confName{CVPR}
+\def\confYear{2026}
+\title{How Spatial Partitioning Changes the Value of Bit Allocation\\in 3D Gaussian Splatting}
+\author{Anonymous Author}
+\makeatletter\let\plaininput\@@input\makeatother
+\makeatletter
+\let\originaltitle\@maketitle
+\renewcommand{\@maketitle}{%
+\originaltitle
+\begin{minipage}{\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/teaser.pdf}
+\captionsetup{hypcap=false}\captionof{figure}{\textbf{A different partition can beat adaptive precision.} Left, Apple at 18 position bits. The same patch shows block membership in repeating colors and mean absolute RGB error against a source render. Right, each dot compares two equal-length files for one of ten synthetic objects, averaged over twelve views. Vertical ticks and numbers give the means. The ordering holds in all 30 comparisons here but reverses on two captured models (Sec.~\ref{sec:stress}).}
+\label{fig:teaser}
+\end{minipage}\par\medskip}
+\makeatother
+\begin{document}
+\maketitle
+\begin{abstract}
+Grouping nearby Gaussians reduces the range of offsets a codec must represent. It can also reduce the value of moving bits between blocks. We measure this interaction by crossing two partitions with three precision rules in an encoder that recovers bit widths from stored bounds. With 24 position bits per Gaussian, sharing bits across blocks improves mean render PSNR over within-block allocation by 0.96 dB for Morton order and 0.16 dB for a longest-axis partition. The difference is positive on all ten synthetic objects. Spending the same bytes on smaller blocks improves both partitions by about 0.8 dB. A stress test on three previously compressed captures shows where these conclusions break down. In an outdoor plaza, sharing bits shifts precision away from the center of the orbit and costs about 2 dB. The evaluation measures fidelity to source renders under an exact byte constraint.
+\end{abstract}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/pipeline.pdf}
+\caption{\textbf{From Gaussian centers to a decodable file.} The encoder groups Chair by longest-axis splits. Two example boxes show all 256 centers each, scaled independently for display. The colored strips count bits for each axis. Four planes from block 25 are drawn as $16\times16$ grids in storage order. The file fields show exact lengths, with widths drawn schematically. Below, the decoder repeats the allocation using the header and boxes, then recovers centers and attaches the attributes in the same order.}
+\label{fig:pipeline}
+\end{figure*}
+\section{Introduction}
+Suppose one axis of a block spans a tenth of a scene and another spans a hundredth. At eight bits both get 255 intervals. The larger range gives a tenfold coarser step. We could spend more bits there, or choose the members of the block so the range shrinks in the first place. How much does an adaptive allocator still buy after we improve the grouping?
+
+For 3D Gaussian splatting (3DGS)~\cite{kerbl}, this question has a complication. Moving a projected center can displace an edge. Moving the same center in depth can reverse the order of overlapping splats. A smaller coordinate error may therefore leave a larger image error. Both effects can be hard to see in a full render. Figure~\ref{fig:teaser} compares models with identical storage and shows how the error changes within a patch.
+
+We study this choice in a chunk-relative codec~\cite{aras,play}. Each block stores two corners. These suffice to predict how much an extra bit would reduce each quantization step. Repeating the prediction during decoding removes the need to transmit a precision table (Fig.~\ref{fig:pipeline}). This lets us vary grouping and precision while holding the decoded non-position attributes and complete file length fixed.
+
+Our contribution is an empirical separation of three design choices. First, we distinguish adapting the three axes of one block from moving bits across blocks. The latter has greater value under Morton order on all ten synthetic objects at 18, 24 and 30 bits. Second, we charge the cost of shrinking blocks to the same geometry budget. The smaller blocks still win on every object. Third, we examine failures on captured content. A large difference in spatial scale between subject and background can make a global allocation harmful. The companion archive includes the codec and per-view results.
+
+\section{Related work}
+\paragraph{Compressing Gaussian attributes.}
+The 3DGS representation couples an anisotropic covariance and opacity with view-dependent color~\cite{kerbl}. Several compression methods exploit redundancies across these attributes. Niedermayr et al.~\cite{nieder} use sensitivity-aware vector clustering for appearance and shape. MesonGS~\cite{xie} combines post-training pruning with attribute transforms and quantization. POTR~\cite{potr} estimates the cost of removing splats and recomputes lighting coefficients. These techniques change several components of the model at once. Our experiment freezes all primitives and fixes the attribute codec to isolate position coding.
+
+\paragraph{Chunking and mixed precision.}
+Pranckevi\v{c}ius~\cite{aras} describes Morton sorting and local ranges for groups of 256 splats. PlayCanvas~\cite{play} packs chunk-relative positions in a compressed PLY. Huang et al.~\cite{huang} integrate KD-tree partitioning into a hierarchical system. FlexGaussian~\cite{tian} assigns precision across attribute channels and prunes primitives. Wang et al.~\cite{voxel} vary voxel resolution with Gaussian volume, changing both positions and the number of primitives. Our controlled comparison keeps the primitive set and attribute precision fixed.
+
+\paragraph{Discrete allocation.}
+Marginal allocation under a separable cost is classical~\cite{fox}. More general bit allocation methods can handle quantizers with arbitrary distortion curves~\cite{shoham}. We use a decreasing sequence of estimated gains for each axis. This choice makes the solution reproducible at the decoder, but it optimizes a geometric proxy. The paired tests below quantify how far that proxy transfers to rendered images.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/partition.pdf}
+\caption{\textbf{Which splats share a range?} (a,b) Drill recolored by block. The palette repeats independently in each partition. (c) Cumulative fraction of boxes with diagonal at most the horizontal value, normalized by the object diagonal. (d) Distribution of the sum of the three axis widths under 24-bit pooling. Both plots weight each object equally. KD produces fewer long boxes and places more mass at 24 bits.}
+\label{fig:partition}
+\end{figure*}
+\section{Position coding from shared bounds}
+\subsection{Two ways to form blocks}
+Let $N$ be the number of Gaussians, $B=256$ the block capacity, and $K=\lceil N/B\rceil$. Each Gaussian carries its attributes through the permutation. The decoder needs no inverse permutation because it renders the resulting set directly.
+
+\paragraph{Morton order.}
+We map each scene axis independently to the integer range $[0,1023]$ by rounding normalized coordinates. We interleave the ten bits of $x,y,z$ from low to high, with $x$ in the least significant position of each triplet. A stable sort on the resulting key gives a sequence that we cut every $B$ entries. The original floating-point positions remain available for coding. The ten-bit grid only defines the sort order.
+
+\paragraph{Longest-axis partition (KD).}
+For a node with $k$ remaining blocks, we stably sort its points on the axis of largest extent and put the first $B\lfloor k/2\rfloor$ points into the left child. We recurse until each child fits in one block. This block-aligned split leaves at most one incomplete leaf in the whole model. We serialize leaves left to right and discard the tree. Both partitions therefore use exactly $K$ boxes. For position coding alone, copies of the last center fill the final block. Figure~\ref{fig:partition} compares the resulting partitions.
+
+\subsection{Allocation rule}
+For axis $j$ of block $k$, the file stores binary32 endpoints $\ell_{kj}$ and $h_{kj}$. Write $r_{kj}=h_{kj}-\ell_{kj}$. With $w$ bits, endpoint quantization uses a step
+\begin{equation}
+ d_{kj}(w)=r_{kj}/(2^w-1).
+\end{equation}
+The encoder rounds the offset from $\ell_{kj}$ to the nearest step, and the decoder adds that integer multiple of the step to $\ell_{kj}$. Constant axes decode to the lower bound. The nominal rate is $3b$ bits per padded position for $b\in\{6,8,10\}$.
+
+For a scalar distributed uniformly within a quantization cell, the mean squared rounding error is $d^2/12$. We therefore use the sum of squared steps as a proxy, counting each padded axis equally. Adding a bit to an axis currently using $t$ bits reduces this proxy by
+\begin{equation}
+ G_{kj}(t)=r_{kj}^2\left[(2^t-1)^{-2}-(2^{t+1}-1)^{-2}\right].
+ \label{eq:gain}
+\end{equation}
+The score ignores visibility, local sample density within a box, and the effect of depth ordering. It also treats the partial block like a full one.
+
+\paragraph{Uniform.} Each block uses $(b,b,b)$.
+\paragraph{Local.} Start each axis at two bits. Within each block, select the largest $3(b-2)$ gains among all three axes and $t=2,\ldots,15$. Each selected gain adds one bit to its axis. Block totals remain fixed.
+\paragraph{Pooled.} Select the largest $3K(b-2)$ gains across all blocks instead. A block with narrow intervals can now transfer bits to one with longer intervals.
+
+\paragraph{Optimality for the proxy.}
+The squared step is decreasing and convex in $t$ for positive ranges. Thus the largest gains include a prefix of increments on each axis. This feasible set attains the sum of the largest gains even without prefix constraints. No other set of the same size can lower the proxy further. A stable sort resolves ties in block, axis, then increasing $t$ order, including zero ranges. The reference implementation computes gains in binary64 from the rounded endpoints. Given the same arithmetic, a decoder can reproduce all widths from the mode, rate and boxes. Independently implemented decoders should match the operation order near ties.
+
+\paragraph{Worked example.}
+In Figure~\ref{fig:pipeline}, the axis widths of two Chair blocks are $(5,7,9)$ and $(9,8,10)$. Uniform allocation would spend 48 bits per pair of positions. The pooled widths happen to sum to 48 bits in this example. In general, the constraint holds over all $K$ blocks, with no requirement that two individual blocks balance. The file uses $195\times24=4{,}680$ planes, or 149,760 bytes.
+
+\paragraph{Access cost.}
+Local allocation requires just the current box. Pooling requires the full box array before decoding any block. Our implementation sorts $42K$ candidates and uses cumulative widths for offsets. It exchanges extra decoder work and a global dependency for flexibility at a fixed byte count.
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Equal-byte comparison on ten synthetic objects.} Each column gives the mean at the indicated nominal position rate (18, 24 or 30 bits). Masked PSNR excludes near-white pixels. SSIM loss is $10^6(1-\mathrm{SSIM})$. Position RMSE is in millionths of the object diagonal. Bold indicates the best displayed result in a column. All rows within a rate have the same complete file size per object.}
+\label{tab:main}
+\small\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll*{12}{r}@{}}
+\toprule
+& &\multicolumn{3}{c}{PSNR (dB) $\uparrow$}&\multicolumn{3}{c}{Masked (dB) $\uparrow$}&\multicolumn{3}{c}{SSIM loss $\downarrow$}&\multicolumn{3}{c}{Position RMSE $\downarrow$}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}\cmidrule(l){12-14}
+Partition&Allocation&18&24&30&18&24&30&18&24&30&18&24&30\\
+\midrule
+\plaininput{matrix}
+\bottomrule
+\end{tabular*}
+\end{table*}
+\subsection{The complete stream}
+Each primitive retains one opacity logit, three log-scales, four quaternion entries and 48 real spherical harmonic (SH) coefficients through degree three. Each of these 56 channels has its own scene-wide minimum and maximum. We quantize linearly to eight bits per channel. We omit the three unused PLY normal fields. This simple attribute path keeps the same decoded values for a primitive under every partition and rate.
+
+A ten-byte header stores a format tag, $N$, $b$ and mode. The attribute endpoints occupy 448 bytes. Block bounds cost 24 bytes per block. Each bit plane of one block axis occupies 32 bytes, and the position stream contains $3Kb$ planes. Planes are ordered by block, axis and increasing bit significance. The total length in bytes is
+\begin{equation}
+ S=458+K(24+96b)+56N.
+ \label{eq:size}
+\end{equation}
+Our encoder checks this equality on every stream. Group membership is implicit in the record order. The allocation changes which coordinates occupy the planes, leaving $S$ unchanged.
+
+\input{evaluation}
+\clearpage
+\balance
+{\small\bibliographystyle{ieeenat_fullname}\bibliography{main}}
+\clearpage
+\nobalance
+\ifdefined\MainOnly\else
+\appendix
+\input{appendix}
+\fi
+\end{document}
+

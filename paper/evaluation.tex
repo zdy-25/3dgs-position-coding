@@ -1,0 +1,179 @@
+\section{Experimental protocol}
+\paragraph{Inputs and references.}
+We use all ten pretrained PLYs in the DX.GL multiview collection~\cite{data}. The dataset card describes Splatfacto models trained for 20,000 iterations using degree-three SH. The files contain 402,275 Gaussians in total. Each variant uses all original splats without further training. Our reference is the floating-point render of the same PLY.
+
+\paragraph{Cameras.}
+The orbit is centered on the source box midpoint. Let $R$ be the largest center-to-Gaussian distance. The camera looks at the midpoint from distance $3R$, with world $z$ up. View $i$ has azimuth $30i$ degrees and elevation $20(-1)^i$ degrees for $i=0,\ldots,11$. The square sensor has side $W=512$ pixels and focal length $1.2W$. The visual examples of synthetic objects use view 2 at $1024^2$ to show fine detail. The codec uses no camera information.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/curves.pdf}
+\caption{\textbf{The effect of moving bits between blocks.} (a) Mean pooled minus local PSNR at 18, 24 and 30 bits, with paired object bootstrap intervals. (b) Every 24-bit pair favors a larger gain with Morton. (c) A different comparison within KD, pooled minus \emph{uniform}. All 30 points have lower position RMSE, but seven lose PSNR. Two points within 0.02 dB of zero nearly overlap.}
+\label{fig:curves}
+\end{figure*}
+\paragraph{Renderer.}
+Our implementation normalizes each quaternion and exponentiates its log-scales. We project each resulting covariance using the perspective Jacobian and add $0.3I$ in pixel units to the projected covariance. We evaluate real SH along the camera-to-center direction, add 0.5 and clamp negative color components to zero. We sort by camera-space center depth and composite front to back against white. At each pixel we ignore contributions beyond four Mahalanobis radii, cap alpha at 0.99 and stop below $10^{-4}$ transmittance. The final RGB values lie in $[0,1]$.
+
+NumPy and SciPy handle projection and tile lists. An OpenCL kernel on an AMD Radeon RX 9070 XT composites $8\times8$ tiles. For the first source view of every object we sampled 128 pixels with seed 42. We compared the kernel with a double-precision CPU traversal over all projected splats using the same projected parameters. The largest absolute channel difference was below $6\times10^{-7}$. This checks tile coverage and compositing on the sample. Both implementations share the projection code.
+
+\paragraph{Metrics and pairing.}
+We compute peak signal-to-noise ratio as $-10\log_{10}$ of the mean squared RGB error per view. To measure sensitivity to white background, we also compute it over pixels where any reference channel is below 0.98. This mask can omit bright object regions. Structural similarity (SSIM)~\cite{wang} uses an $11\times11$ Gaussian window with standard deviation 1.5, constants $0.01^2$ and $0.03^2$, and valid-window averaging over RGB. We average over views and pair the resulting scores by object, giving each object equal weight.
+
+We evaluate two partitions, three allocations and three position rates. A nineteenth control keeps the original centers and quantizes only attributes. This yields 2,280 view comparisons. We measure buffer lengths after encoding and render the output of the decoder. We also report the size after applying Zstandard level 5 to the entire buffer. Only the unwrapped length is constrained to match.
+
+\section{Results}
+\subsection{Partition and precision at equal size}
+At 24 nominal position bits, Morton uniform coding reaches 51.64 dB, local allocation reaches 52.41 dB and pooling reaches 53.37 dB (Table~\ref{tab:main}). The 1.72 dB pooled gain over uniform ranges from 0.73 to 4.11 dB across objects. Switching to KD with uniform widths gains 3.41 dB over the same baseline. Even the strongest Morton mean falls 1.69 dB short of KD uniform. The latter wins on each object at all three rates (Fig.~\ref{fig:teaser}). 
+
+\paragraph{Isolating cross-block allocation.}
+Let $D_g$ denote pooled minus local PSNR for partition $g$. Both methods adapt widths within a block, so $D_g$ isolates the extra freedom to transfer bits across blocks. For each object we compute
+\begin{equation}
+ I = D_{\mathrm{Morton}} - D_{\mathrm{KD}} .
+\end{equation}
+At 24 bits, mean $D_{\mathrm{Morton}}$ is 0.960 dB and mean $D_{\mathrm{KD}}$ is 0.155 dB. The interaction $I$ averages 0.805 dB, with all ten differences positive (Fig.~\ref{fig:curves}b). Resampling the ten objects as pairs 20,000 times with seed 42 gives a 95\% percentile interval of $[0.54,1.08]$ dB for this mean. The corresponding intervals at 18 and 30 bits are $[0.86,1.60]$ and $[0.19,0.66]$ dB. These describe sensitivity to the mix of objects in this collection. The same ten objects appear at all rates.
+
+The KD interval spans zero at every rate (Fig.~\ref{fig:curves}a). At 24 bits, only six objects improve over KD local. Plant gains 1.03 dB. Omitting it reduces the KD mean gain to 0.06 dB. A practical implication for these models is that the simple local allocator captures most of the KD benefit without requiring the entire array of boxes at decode time.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/crops.pdf}
+\caption{\textbf{Where do the extra bits matter?} Matched $184\times134$ crops from Sign, Tape and Plant, top to bottom. Both reconstructions use Morton blocks and 18 bits. The warning symbol and the strap on Tape have visibly different outlines. Many leaf edges remain bright in both error maps. Each map shows mean absolute channel error against the same source, clipped at 0.06.}
+\label{fig:maps}
+\end{figure*}
+\paragraph{Storage.}
+At 24 bits the ten buffers occupy 23,780,172 bytes versus 99,780,120 bytes for the PLYs. The $4.20\times$ ratio includes quantizing the 56 attributes and removing unused normals. Only 1,248,192 bytes (5.25\%) pay for positions and boxes, equivalent to 24.82 bits per real splat including padding. Allocation changes distortion at fixed size. Optional Zstandard compression breaks the ties, as shown in the supplement.
+
+\subsection{What changes inside the blocks?}
+The mean object-wise 95th percentile of relative box diagonal is 0.359 for Morton and 0.204 for KD. Medians average 0.181 and 0.125 (Fig.~\ref{fig:partition}).
+
+At 24 bits we ranked blocks within each variant by total squared position error, excluding padding. The worst $\lceil 0.1K\rceil$ blocks accounted for 35.6\% of this error in Morton uniform and 13.8\% in Morton pooled, averaged over models. The corresponding KD shares were 24.5\% and 14.7\%. Each method ranks its own blocks. Figure~\ref{fig:maps} shows the image effect at the coarser 18-bit rate. Pooling smooths the outline of a thin loop on Tape but leaves substantial error in the texture of Plant.
+
+\subsection{When geometric and image errors disagree}
+With KD, pooling improves coordinate RMSE over uniform for all 30 object--rate pairs. PSNR falls in seven of them (Fig.~\ref{fig:curves}c). At 24 bits, Bulb loses 0.13 dB and Tape loses 0.34 dB. Even SSIM and PSNR disagree on Tape, where SSIM rises by 0.000006. At 30 bits, the mean change of $-0.02$ dB hides six gains and four losses ranging from $-0.74$ to $+0.70$ dB. Exact centers with quantized attributes give 64.74 dB and 0.99992 SSIM. Errors may cancel.
+
+\begin{table}[t]
+\centering\small
+\caption{\textbf{Resolution and depth order at 24 bits.} All values are in dB. U, L and P denote uniform, local and pooled. The first three rows use views 2 and 7. The last two use all views at $512^2$. The interaction $I$ uses unrounded scores.}
+\label{tab:checks}
+\setlength{\tabcolsep}{1.3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{Morton}&\multicolumn{3}{c}{KD}&\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Setting&U&L&P&U&L&P&$I$\\
+\midrule
+\plaininput{diagnostic}
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{What the proxy predicts.}
+For each object, let $Q=\sum_{kj}d_{kj}^2$. At 24 bits the Morton gain $10\log_{10}(Q_\mathrm{local}/Q_\mathrm{pooled})$ averages 1.389 dB. Actual squared position error gives 1.399 dB. KD gives 0.868 and 0.866 dB respectively. The geometric interaction stays within 0.52--0.54 dB at all three rates, yet the image interaction falls from 1.206 to 0.406 dB. Box geometry alone cannot predict this decline.
+
+\paragraph{Depth-order intervention.}
+As a post hoc diagnostic, we restore source depth order while keeping decoded projections, colors and footprints. This requires the original centers. The Morton cross-block gain rises from 0.96 to 1.43 dB, while the KD gain changes from 0.16 to 0.17 dB. The interaction rises to 1.256 dB (Table~\ref{tab:checks}). Ordering therefore affects how geometric gains transfer to images. This intervention at one rate cannot explain the full trend across rates.
+
+\paragraph{Resolution.}
+At a fixed field of view, $I$ grows from 0.597 to 0.839 dB between 256 and 1024 pixels. These measurements cover only two directions per object. The pixel-space regularizer stays fixed as resolution changes.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/sweep.pdf}
+\caption{\textbf{Paying for smaller blocks.} All panels use pooled allocation. (a) Mean PSNR with 24 offset bits per padded center. (b) When geometry bytes are fixed, the bounds (brown) displace 113,160 offset bytes across all ten files. (c) With this charge, every object still benefits from 64 rather than 256 centers per block. Circles denote Morton and squares denote KD.}
+\label{fig:sweep}
+\end{figure*}
+
+\subsection{What if we spend the bits on more boxes?}
+Smaller blocks require more boxes. We separate the benefit of smaller ranges from the cost of those boxes in two post hoc tests.
+
+\begin{table}[t]
+\centering\small
+\caption{\textbf{Capacity sweep.} Bytes sum over all ten inputs. Scores are mean PSNR in dB. U and P denote uniform and pooled. The starred row uses 64 centers with the byte budget of the 256 row, instead of a fixed 24-bit position budget.}
+\label{tab:capacity}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+& &\multicolumn{2}{c}{Morton}&\multicolumn{2}{c}{KD}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Capacity & Bytes & U & P & U & P\\
+\midrule
+\plaininput{capacity}
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Fixed precision.}
+We vary capacity $B$ from 64 to 1024 in powers of two and keep 24 offset bits per padded center. The $K_B=\lceil N/B\rceil$ blocks now cost $K_B(24+3B)$ geometry bytes. KD pooled rises from 55.50 dB at 256 to 58.65 dB at 64. The extra bounds cost 113,160 bytes. Reduced padding saves 2,496 bytes, leaving a net increase of 110,664 (Table~\ref{tab:capacity}).
+
+
+\paragraph{Exact byte budget.}
+For each model, we reserve the exact geometry budget of the 256-center file. At capacity 64 each bit plane costs eight bytes, so we can afford
+\begin{equation}
+ P_{64}=(792K_{256}-24K_{64})/8
+\end{equation}
+planes after paying for the boxes. The decoder infers this integer from $N$ and a format tag. We pool the $P_{64}-6K_{64}$ increments above the two-bit minimum. This leaves 21.75 to 21.99 bits per padded center. We check byte equality per input.
+
+All twenty paired changes are positive (Fig.~\ref{fig:sweep}). Morton gains 0.83 dB and KD gains 0.81 dB on average. The latter exceeds the 0.44 dB gain from switching KD uniform to pooled at 256. The nominal 3.15 dB gain thus shrinks considerably under an equal-byte comparison. We only tested this constraint for capacities 64 and 256.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/transfer.pdf}
+\caption{\textbf{Re-quantizing three captures.} Top, source renders from decoded SPZ files. Each pair underneath shows mean absolute RGB error for KD local (left) and pooled (right), with a shared scale. The plot averages all twelve views. Pooling helps both object captures but hurts the outdoor scene under both partitions. Horse and Plaza depict the same statue.}
+\label{fig:real}
+\end{figure*}
+\subsection{Formats and implementation cost}
+\begin{table}[t]
+\centering\small
+\caption{\textbf{Complete formats and a 32-bit control.} MB sums over the ten files. The upper rows are separate operating points. Only the six lower rows have identical file lengths and attributes. F denotes fixed 11/10/11, L local, P pooled. Mask is masked PSNR.}
+\label{tab:formats}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Format & MB & PSNR & SSIM & Mask\\
+\midrule
+\plaininput{formats}
+\bottomrule
+\end{tabular*}
+\end{table}
+We ran PlayCanvas Splat Transform 3.13.1~\cite{transform} on all ten source PLYs, converting each to compressed PLY and SPZ v4~\cite{spz}, then back to a floating-point PLY for rendering. We preserved the native scene units. Table~\ref{tab:formats} shows the measured file sizes. SPZ uses much less space. Both formats also change attributes, so their scores cannot isolate position coding.
+
+To test a comparable position layout under control, we give our own 256-center blocks 32 planes on average. The fixed rule uses 11, 10 and 11 bits for $x,y,z$ as in compressed PLY. The other rules select 32 planes per block or $32K$ across the model. KD with fixed widths beats Morton pooled by 0.60 dB on average. Plant reverses this ranking. The interaction $I$ drops to 0.133 dB, positive on six of ten objects, with a paired interval of $[-0.129,0.435]$ dB. The consistency seen at the three main rates does not extend to this higher precision.
+
+\paragraph{An alternative order.}
+As a post hoc check at 24 bits we stably sort the same ten-bit grids by a 3D Hilbert index~\cite{skilling}. Uniform, local and pooled reach 52.91, 53.92 and 54.19 dB. The cross-block gain of 0.27 dB lies between Morton and KD. Only on Plant does Hilbert pooled beat KD uniform.
+
+\paragraph{CPU cost.}
+On a Ryzen 7 9700X, encoding with KD pooled takes 41.74 ms per model versus 25.24 ms with Morton pooled at 24 bits. Decoding takes 12.57 and 12.52 ms respectively. We average per-model medians of seven warm runs, excluding I/O and rendering. Our Python code sorts recursively for KD.
+
+
+\subsection{A stress test on captured content}
+\label{sec:stress}
+\begin{table}[t]
+\centering\small
+\caption{\textbf{PSNR after re-quantization at 24 bits.} U, L and P denote uniform, local and pooled. File sizes match within each row. The reference for each model has already undergone SPZ compression.}
+\label{tab:real}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{Morton}&\multicolumn{3}{c}{KD}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Capture&U&L&P&U&L&P\\
+\midrule\plaininput{transfer}
+\bottomrule
+\end{tabular*}
+\end{table}
+We repeated all six 24-bit settings on three public SPZ captures~\cite{capture} with 140,267 to 239,963 splats. We mapped infinite opacity logits to $\pm16$ before reference rendering and coding, then evaluated twelve orbit views with near clipping. This post hoc test measures re-quantization damage. All output files exceed the original SPZ sizes.
+
+\paragraph{Two reversals.}
+Morton pooled beats KD uniform on Horse by 1.47 dB and on Bullet by 0.11 dB (Table~\ref{tab:real}). KD pooled still leads on both. On Plaza, pooling loses to local allocation by 2.24 dB for Morton and 1.98 dB for KD (Fig.~\ref{fig:real}). The interaction $I$ remains positive on Horse and Bullet ($1.01$ and $1.35$ dB) but reaches $-0.26$ dB on Plaza. Under KD, nine of twelve Plaza views lose PSNR. The median change is $-3.79$ dB, but view 8 gains 9.96 dB.
+
+\paragraph{Where did the bits go?}
+For Plaza we divided the centers at a distance of 6.5 scene units from the camera target, matching the orbit radius. Of 140,267 centers, 25,226 lie inside. KD pooling assigns these centers 18.29 bits on average and the rest 25.25 bits. Relative to KD local, position RMSE outside falls from 0.01424 to 0.00812 scene units. Inside, it rises from 0.00362 to 0.00831. Global error falls at the expense of positions near the target. This radius does not identify visible splats. The supplement shows all views, including the washed-out reference for view 8.
+
+\section{Limitations}
+Ten bounded synthetic objects from one training pipeline do not establish a general ordering of codecs. The three additional models come from lossy files and cover only two subjects. We have no photograph-based evaluation or preference study. The shared renderer controls implementation differences but may hide sensitivity to the projection or filter. Different appearance quantizers could also change the benefit of extra position bits. Finally, the allocator reads all boxes before pooled decoding. This dependency matters for streaming even when the measured decoding cost is small.
+
+\section{Conclusion}
+For a fixed position budget on the ten synthetic objects, grouping reduces the gain available from moving bits across blocks. Tighter boxes can justify their storage cost. On captures, the distribution of spatial scales matters. If the scene combines a small subject with a distant background, we would check local allocation first. The Plaza failure suggests testing objectives that account for projected error before sharing a precision budget across the scene.
+
+\paragraph{Code and research workflow.}
+We used ARIS~\cite{aris} for planning, claim tracking, manuscript preparation and review. Code, per-view measurements and figure scripts are available at \url{https://github.com/zdy-25/3dgs-position-coding}.
+
+
